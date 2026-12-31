@@ -2,7 +2,6 @@
 
 > An AI-powered social media automation system that manages your entire online presence across every major platform — on complete autopilot.
 
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/princeflexzy0?style=for-the-badge&logo=github&logoColor=white&color=EA4AAA)](https://github.com/sponsors/princeflexzy0)
 [![Twitter Follow](https://img.shields.io/twitter/follow/Princeflexzy0?style=for-the-badge&logo=twitter&color=1DA1F2)](https://twitter.com/Princeflexzy0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
@@ -123,34 +122,6 @@ curl -X POST https://your-render-url.onrender.com/admin/bots/twitter/run \
 
 ---
 
-## 💰 Sponsor This Project
-
-This project runs on real API credits and hosting costs every month:
-
-| Service | Monthly Cost |
-|---|---|
-| X/Twitter API | $5 |
-| OpenAI Credits | $20 |
-| Render Hosting | $7 |
-| **Total** | **$32/month** |
-
-Your sponsorship keeps Daisy alive and helps me keep building in public as a self-taught developer from Nigeria.
-
-### 🎁 Sponsor Tiers
-
-| Tier | Reward |
-|---|---|
-| $5/month | Sponsor badge + name in README |
-| $25/month | Logo in README + weekly build updates |
-| $50/month | Early access to new platform integrations |
-| $100/month | Access to private repo + priority feature requests |
-| $200 one-time | 1 hour pair programming session |
-| $500 one-time | I'll build a custom social automation tool for you |
-
-👉 **[Become a Sponsor](https://github.com/sponsors/princeflexzy0)**
-
----
-
 ## 👨🏾‍💻 Author
 
 Built with 🔥 by **Atere Emmanuel (Princeflexzy)**
@@ -159,7 +130,6 @@ A self-taught full-stack developer and AI automation engineer from Nigeria, buil
 
 - Twitter: [@Princeflexzy0](https://twitter.com/Princeflexzy0)
 - GitHub: [@princeflexzy0](https://github.com/princeflexzy0)
-- Sponsor: [github.com/sponsors/princeflexzy0](https://github.com/sponsors/princeflexzy0)
 
 ---
 
