@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a problem with a bot or the dashboard
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [X/Twitter, Telegram, Dashboard, Backend/API, Other]
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: What did you do, step by step?
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations: {required: true}
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour and logs (remove secrets)
+    validations: {required: true}
