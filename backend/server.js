@@ -13,6 +13,7 @@ const verificationRoutes = require('./routes/verificationRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const rewardsWebhooks = require('./routes/webhooks');
 const rewardsRoutes = require('./routes/rewardsRoutes');
+const videoRoutes = require('./routes/videoRoutes');
 const startCronJobs = require("./cron/scheduleBots");
 const cleanupInactive = require("./cron/cleanupInactive");
 const dispatcherCron = require("./cron/dispatcher");
@@ -68,6 +69,7 @@ app.use('/verify', verificationRoutes);
 app.use('/webhooks/rewards', rewardsWebhooks);
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/rewards', rewardsRoutes);
+app.use('/video', videoRoutes); // MoneyPrinterTurbo full video pipeline
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {

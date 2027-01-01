@@ -1,0 +1,44 @@
+# Full MoneyPrinterTurbo video service for Social Manager.
+# Upstream: harry0703/MoneyPrinterTurbo (MIT). Fork: princeflexzy0/MoneyPrinterTurbo
+# (sync PR princeflexzy0/MoneyPrinterTurbo#1 brings the fork to latest upstream;
+#  until merged, MPT_REPO defaults to upstream latest so we never run stale code).
+# Usage: docker compose -f docker-compose.video.yml up -d
+services:
+  moneyprinterturbo:
+    build:
+      context: ${MPT_REPO:-https://github.com/harry0703/MoneyPrinterTurbo.git#main}
+    container_name: social-manager-video
+    ports:
+      - "${MONEYPRINTERTURBO_PORT:-8080}:8080"
+    environment:
+      # Provider keys are configured in MoneyPrinterTurbo's own config.toml
+      # (LLM, Pexels/Pixabay, TTS, cross-post accounts). Never commit real keys.
+      - MPT_API_KEY=${MONEYPRINTERTURBO_API_KEY:-}
+    volumes:
+      - mpt-storage:/MoneyPrinterTurbo/storage
+      - mpt-config:/MoneyPrinterTurbo/config
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/ping')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  social-backend:
+    build: ./backend
+    container_name: social-manager-backend
+    ports:
+      - "${PORT:-5001}:5001"
+    env_file:
+      - .env
+    environment:
+      - MONEYPRINTERTURBO_URL=http://moneyprinterturbo:8080
+    depends_on:
+      moneyprinterturbo:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mpt-storage:
+  mpt-config:
