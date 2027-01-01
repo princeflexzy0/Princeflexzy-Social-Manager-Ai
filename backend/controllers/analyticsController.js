@@ -1,5 +1,6 @@
 const { supabase } = require('../services/pgClient');
 const logger = require('../utils/logger');
+const { rankTopUsers, normalizePlatform, normalizeLimit } = require('../services/topUsersRanking');
 
 // 📊 1. Engagement stats per platform
 exports.getEngagementStats = async (req, res) => {
@@ -25,28 +26,26 @@ exports.getRewardStats = async (req, res) => {
   }
 };
 
-// 🧑‍💼 3. Top users by total engagement
+// 🧑‍💼 3. Top users by total engagement.
+// Optional ?platform=<name>&limit=<1-50>: the platform filter runs on
+// the server, before aggregation and before the top-N slice, so a user
+// who is 11th overall but 1st on one platform is not silently dropped
+// the way client-side filtering of a global top 10 would drop them.
 exports.getTopUsers = async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const platform = normalizePlatform(req.query.platform);
+    const limit = normalizeLimit(req.query.limit);
+
+    let query = supabase
       .from('engagements')
-      .select('user_id, likes, shares, comments, views')
-    
+      .select('user_id, platform, likes, shares, comments, views')
+      .not('user_id', 'is', null);
+    if (platform) query = query.ilike('platform', platform);
+
+    const { data, error } = await query;
     if (error) throw error;
 
-    // Aggregate engagement scores in Node.js
-    const userStats = data.reduce((acc, e) => {
-      const score = e.likes + e.shares + e.comments + e.views;
-      acc[e.user_id] = (acc[e.user_id] || 0) + score;
-      return acc;
-    }, {});
-
-    const topUsers = Object.entries(userStats)
-      .map(([user_id, total]) => ({ user_id, total_engagement: total }))
-      .sort((a, b) => b.total_engagement - a.total_engagement)
-      .slice(0, 10); // top 10
-
-    res.json({ top_users: topUsers });
+    res.json({ top_users: rankTopUsers(data, { platform, limit }), platform, limit });
   } catch (err) {
     logger.error(`[ANALYTICS] Top users error: ${err.message}`);
     res.status(500).json({ error: 'Failed to fetch top users', detail: err.message });
