@@ -135,18 +135,11 @@ A self-taught full-stack developer and AI automation engineer from Nigeria, buil
 
 *If this project helped you or inspired you, consider leaving a ⭐ and sharing it!*
 
----
+## 🎬 Video generation (MoneyPrinterTurbo)
 
-## 📊 Top-users ranking (server-side platform filter)
-
-`GET /admin/top-users?platform=<name>&limit=<1-50>` ranks users by total
-engagement (likes + shares + comments + views). The platform filter runs
-on the server **before** aggregation and before the top-N slice, so a user
-who is 11th overall but 1st on one platform still appears when that
-platform is selected — client-side filtering of a global top 10 would
-silently drop them. Null user IDs are excluded and ties break
-deterministically by user ID. Ranking logic lives in
-`backend/services/topUsersRanking.js`; run its tests with
-`npm run test:ranking` in `backend/`. The admin engagements page uses a
-generation guard (`frontend/lib/generationGuard.ts`) so a slow earlier
-response can never overwrite a newer platform view.
+Full short-video pipeline inside Social Manager: topic → AI script →
+materials → voice → subtitles → music → render (9:16/16:9/1:1) →
+cross-post TikTok/Instagram/YouTube Shorts. Powered by
+[MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) (MIT)
+running as its own service — see `docs/VIDEO_MONEYPRINTERTURBO.md` and
+`docker-compose.video.yml`. API under `/video`, studio UI at `/video`.
