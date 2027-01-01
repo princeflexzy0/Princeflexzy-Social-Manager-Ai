@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { GenerationGuard } from '@/lib/generationGuard';
 import { apiFetch } from '@/lib/api';
 import { Engagement } from '@/types';
 import { DataTable } from '@/components/DataTable';
@@ -12,12 +13,17 @@ import { formatDateSafe } from '@/lib/utils';
 export default function EngagementsPage() {
   const [engagements, setEngagements] = useState<Engagement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [platform, setPlatform] = useState('');
+  const [topUsers, setTopUsers] = useState<{ user_id: string; total_engagement: number }[]>([]);
+  // A slow earlier response must never overwrite a newer platform view.
+  const guard = useRef(new GenerationGuard());
 
   useEffect(() => {
     fetchEngagements();
   }, []);
 
   const fetchEngagements = async () => {
+    const token = guard.current.begin();
     try {
       const raw = await apiFetch<unknown>('/admin/engagements');
 
@@ -32,14 +38,30 @@ export default function EngagementsPage() {
         data = Object.values(raw as Record<string, Engagement>);
       }
 
+      if (!guard.current.isCurrent(token)) return;
       setEngagements(data);
       
     } catch (error) {
-      toast.error('Failed to fetch engagements');
+      if (guard.current.isCurrent(token)) toast.error('Failed to fetch engagements');
     } finally {
-      setLoading(false);
+      if (guard.current.isCurrent(token)) setLoading(false);
     }
   };
+
+  const loadTopUsers = async (nextPlatform: string) => {
+    setPlatform(nextPlatform);
+    const token = guard.current.begin();
+    try {
+      const qs = nextPlatform ? `?platform=${encodeURIComponent(nextPlatform)}&limit=10` : '?limit=10';
+      const raw = await apiFetch<{ top_users?: { user_id: string; total_engagement: number }[] }>(`/admin/top-users${qs}`);
+      if (!guard.current.isCurrent(token)) return; // stale response, drop it
+      setTopUsers(Array.isArray(raw?.top_users) ? raw.top_users : []);
+    } catch {
+      if (guard.current.isCurrent(token)) toast.error('Failed to fetch top users');
+    }
+  };
+
+  useEffect(() => { loadTopUsers(''); }, []);
 
   const columns = [
     { header: 'Platform', accessor: 'platform' as keyof Engagement },
@@ -67,6 +89,8 @@ export default function EngagementsPage() {
     : engagements && typeof engagements === 'object'
     ? (Object.values(engagements) as Engagement[])
     : [];
+
+  const platforms = Array.from(new Set(engagementsArray.map((e) => e?.platform).filter(Boolean))) as string[];
 
   const totalEngagement = engagementsArray.reduce(
     (
@@ -122,6 +146,29 @@ export default function EngagementsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Top Users{platform ? ` — ${platform}` : ''}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2 mb-4">
+            <button type="button" onClick={() => loadTopUsers('')} className={!platform ? 'font-bold underline' : ''}>All platforms</button>
+            {platforms.map((name) => (
+              <button key={name} type="button" onClick={() => loadTopUsers(name)} className={platform === name ? 'font-bold underline' : ''}>{name}</button>
+            ))}
+          </div>
+          {topUsers.length === 0 ? (
+            <div className="text-center py-4">No ranked users yet</div>
+          ) : (
+            <ol className="space-y-1">
+              {topUsers.map((u, i) => (
+                <li key={u.user_id}>{i + 1}. {u.user_id} — {u.total_engagement.toLocaleString()}</li>
+              ))}
+            </ol>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
           <CardHeader>
