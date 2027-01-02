@@ -1,6 +1,16 @@
 # 🤖 Canadian Spirit Social Manager AI
 
-> An AI-powered social media automation system that manages your entire online presence across every major platform — on complete autopilot.
+> AI social media manager: plan, generate, schedule and analyse posts — plus a Video Studio that turns a topic into a captioned short video.
+
+## Quick start
+
+```bash
+git clone https://github.com/princeflexzy0/Princeflexzy-Social-Manager-Ai.git
+cd Princeflexzy-Social-Manager-Ai/backend && cp .env.example .env && npm install && npm start
+# frontend: cd ../frontend && npm install && npm run dev
+```
+
+Video Studio (MoneyPrinterTurbo integration, MIT upstream): `docker compose -f docker-compose.video.yml up` then open `/video`. See `docs/VIDEO_MONEYPRINTERTURBO.md`.
 
 [![Twitter Follow](https://img.shields.io/twitter/follow/Princeflexzy0?style=for-the-badge&logo=twitter&color=1DA1F2)](https://twitter.com/Princeflexzy0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
@@ -134,12 +144,3 @@ A self-taught full-stack developer and AI automation engineer from Nigeria, buil
 ---
 
 *If this project helped you or inspired you, consider leaving a ⭐ and sharing it!*
-
-## 🎬 Video generation (MoneyPrinterTurbo)
-
-Full short-video pipeline inside Social Manager: topic → AI script →
-materials → voice → subtitles → music → render (9:16/16:9/1:1) →
-cross-post TikTok/Instagram/YouTube Shorts. Powered by
-[MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) (MIT)
-running as its own service — see `docs/VIDEO_MONEYPRINTERTURBO.md` and
-`docker-compose.video.yml`. API under `/video`, studio UI at `/video`.
